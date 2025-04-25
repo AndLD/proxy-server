@@ -94,13 +94,46 @@ export function setupRouters(app: Express) {
         }
     })
 
+    apiRouter.delete('/puppeteer-page/:id', async (req: Request, res: Response): Promise<any> => {
+        const pageId = req.params.id
+
+        try {
+            // Check if the page exists
+            const page = puppeteerService.getPageById(pageId)
+            if (!page) {
+                return res.status(404).json({
+                    error: `No Puppeteer page found with ID: ${pageId}`
+                })
+            }
+
+            // Close the page
+            await puppeteerService.closePage(pageId)
+
+            // Remove the page from the last used map
+            pageLastUsed.delete(pageId)
+
+            res.status(200).json({
+                message: `Puppeteer page with ID: ${pageId} has been closed`
+            })
+        } catch (error: any) {
+            res.status(500).json({
+                error: 'Failed to close the Puppeteer page',
+                details: error.message
+            })
+        }
+    })
+
+    apiRouter.get('/ping', (_, res) => {
+        res.sendStatus(200)
+    })
+
     // Start a cron job to clean up unused pages
     cronService.init(cleanUpUnusedPages, ['*:0/1']) // Runs every minute
 }
 
 async function cleanUpUnusedPages() {
     const now = Date.now()
-    const timeout = 10 * 60 * 1000 // 10 minutes
+    const timeout = 5 * 60 * 1000 // 5 minutes
 
     for (const [pageId, lastUsed] of pageLastUsed.entries()) {
         if (now - lastUsed > timeout) {
