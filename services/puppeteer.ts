@@ -4,11 +4,13 @@ import { getLogger } from '../utils/logger'
 import { AxiosResponse } from 'axios'
 import parse, { HTMLElement } from 'node-html-parser'
 import { Utils } from '../utils/utils'
+import { cronService } from './cron'
 
 const logger = getLogger('services/puppeteer')
 
 let browser: Browser
 const activePages = new Map<string, Page>()
+export const pageLastUsed = new Map<string, number>() // Tracks the last usage timestamp of each page
 
 function getPageId(page: Page): string {
     for (const [id, activePage] of activePages.entries()) {
@@ -48,6 +50,9 @@ async function init() {
     browser = response.browser
 
     logger.info('Puppeteer browser started.')
+
+    // Start a cron job to clean up unused pages
+    cronService.init(cleanUpUnusedPages, ['*:0/1']) // Runs every minute
 }
 
 async function getPage(url: string, userAgent?: string) {
@@ -186,6 +191,18 @@ async function getPageHtml(url: string): Promise<HTMLElement> {
 
 function getBrowser() {
     return browser
+}
+
+async function cleanUpUnusedPages() {
+    const now = Date.now()
+    const timeout = 5 * 60 * 1000 // 5 minutes
+
+    for (const [pageId, lastUsed] of pageLastUsed.entries()) {
+        if (now - lastUsed > timeout) {
+            await puppeteerService.closePage(pageId)
+            pageLastUsed.delete(pageId)
+        }
+    }
 }
 
 export const puppeteerService = {

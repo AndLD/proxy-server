@@ -8,6 +8,14 @@ import { ErrorHandler, handleError } from '../middlewares/ErrorHandler'
 export function setupApp() {
     const app = express()
 
+    // Middleware for redirecting HTTP to HTTPS
+    app.use((req, res, next) => {
+        if (req.protocol !== 'https') {
+            return res.redirect(301, `https://${req.headers.host}${req.url}`)
+        }
+        next()
+    })
+
     app.use(helmet())
     app.use(express.json({ limit: '5mb' }))
 

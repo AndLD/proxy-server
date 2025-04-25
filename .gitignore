@@ -27,3 +27,5 @@ dist-ssr
 ts-node
 ts-built
 static
+
+cert

@@ -1,9 +1,6 @@
 import { Express, Router, Request, Response } from 'express'
-import { puppeteerService } from '../services/puppeteer'
+import { pageLastUsed, puppeteerService } from '../services/puppeteer'
 import axios from 'axios'
-import { cronService } from '../services/cron'
-
-const pageLastUsed = new Map<string, number>() // Tracks the last usage timestamp of each page
 
 export function setupRouters(app: Express) {
     const apiRouter = Router()
@@ -126,19 +123,4 @@ export function setupRouters(app: Express) {
     apiRouter.get('/ping', (_, res) => {
         res.sendStatus(200)
     })
-
-    // Start a cron job to clean up unused pages
-    cronService.init(cleanUpUnusedPages, ['*:0/1']) // Runs every minute
-}
-
-async function cleanUpUnusedPages() {
-    const now = Date.now()
-    const timeout = 5 * 60 * 1000 // 5 minutes
-
-    for (const [pageId, lastUsed] of pageLastUsed.entries()) {
-        if (now - lastUsed > timeout) {
-            await puppeteerService.closePage(pageId)
-            pageLastUsed.delete(pageId)
-        }
-    }
 }
