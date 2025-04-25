@@ -1,10 +1,11 @@
 import { Express, Router, Request, Response } from 'express'
 import { pageLastUsed, puppeteerService } from '../services/puppeteer'
 import axios from 'axios'
+import { isAuthorized } from '../middlewares/users'
 
 export function setupRouters(app: Express) {
     const apiRouter = Router()
-    app.use('/api', apiRouter)
+    app.use('/api', isAuthorized, apiRouter)
 
     // Universal route
     apiRouter.all('/', async (req: Request, res: Response): Promise<any> => {

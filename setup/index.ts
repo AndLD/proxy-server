@@ -9,8 +9,8 @@ import { environment } from '../utils/constants'
 
 const logger = getLogger('setup/index')
 
-const httpPort = process.env.HTTP_PORT || 80
-const httpsPort = process.env.HTTPS_PORT || 443
+const httpPort = parseInt(process.env.HTTP_PORT || '80')
+const httpsPort = parseInt(process.env.HTTPS_PORT || '443')
 
 let server: httpServer.Server | null = null
 let secureServer: httpsServer.Server | null = null

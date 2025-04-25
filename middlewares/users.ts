@@ -3,7 +3,7 @@ import { getLogger } from '../utils/logger'
 
 const logger = getLogger('middlewares/users')
 
-export async function isAuthorized(req: Request, res: Response, next: NextFunction) {
+export async function isAuthorized(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
         const clientIp = req.ip || req.connection.remoteAddress || ''
         const whitelist = process.env.IP_WHITELIST ? process.env.IP_WHITELIST.split(',') : []
