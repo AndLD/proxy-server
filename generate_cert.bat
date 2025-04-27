@@ -31,7 +31,7 @@ echo [alt_names] >> openssl.cnf
 echo IP.1 = %IP% >> openssl.cnf
 
 :: Run OpenSSL to generate the certificate and key
-openssl req -x509 -newkey rsa:2048 -keyout cert\key.pem -out cert\cert.pem -days 365 -subj "/CN=%IP%" -extensions v3_ca -extensions v3_ca -config openssl.cnf
+openssl req -x509 -newkey rsa:2048 -keyout cert\key.pem -out cert\cert.pem -days 365 -subj "/CN=%IP%" -extensions v3_ca -config openssl.cnf -nodes
 
 :: Check if OpenSSL succeeded
 if %ERRORLEVEL% neq 0 (
