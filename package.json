@@ -4,15 +4,17 @@
     "description": "",
     "main": "ts-built/index.js",
     "scripts": {
+        "pm2": "pm2 startOrRestart ecosystem.config.json",
         "prod": "node ts-built/index",
         "dev": "nodemon index.ts",
-        "build": "tsc"
+        "build": "tsc && cpx \"cert/**/*\" ts-built/cert"
     },
     "license": "ISC",
     "devDependencies": {
         "@types/cookie-parser": "^1.4.8",
         "@types/cors": "^2.8.17",
         "@types/express": "^5.0.1",
+        "cpx": "^1.5.0",
         "nodemon": "^2.0.19",
         "ts-node": "^10.9.1",
         "typescript": "^4.7.4"

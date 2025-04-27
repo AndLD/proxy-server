@@ -1,5 +1,6 @@
 import log4js from 'log4js'
 import moment from 'moment'
+import { isProduction } from './constants'
 
 log4js.configure({
     appenders: {
@@ -11,8 +12,10 @@ log4js.configure({
     },
 
     categories: {
-        default: { appenders: ['file', 'con'], level: 'info' }
-    }
+        default: { appenders: ['file', 'con'], level: 'debug' }
+    },
+
+    pm2: isProduction
 })
 
 export function getLogger(module: string) {
