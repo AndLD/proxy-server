@@ -92,6 +92,37 @@ export function setupRouters(app: Express) {
         }
     })
 
+    apiRouter.get('/html', async (req: Request, res: Response): Promise<any> => {
+        const websiteUrl = req.headers['x-website-url'] as string | undefined
+        const userAgent = req.headers['user-agent'] as string | undefined
+
+        if (!websiteUrl) {
+            return res.status(400).json({
+                error: 'Missing required header: x-website-url'
+            })
+        }
+
+        try {
+            // Open the page using Puppeteer
+            const page = await puppeteerService.getPage(websiteUrl, userAgent)
+
+            try {
+                // Get the full HTML content of the page
+                const htmlContent = await page.content()
+
+                res.status(200).send(htmlContent)
+            } finally {
+                // Close the Puppeteer page after use
+                await page.close()
+            }
+        } catch (error: any) {
+            res.status(500).json({
+                error: 'Failed to fetch HTML content',
+                details: error.message
+            })
+        }
+    })
+
     apiRouter.delete('/puppeteer-page/:id', async (req: Request, res: Response): Promise<any> => {
         const pageId = req.params.id
 
