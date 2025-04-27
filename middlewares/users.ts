@@ -12,7 +12,7 @@ export async function isAuthorized(req: Request, res: Response, next: NextFuncti
         const isLocalIp = clientIp === '127.0.0.1' || clientIp === '::1'
 
         // Check if the IP is in the whitelist
-        const isWhitelisted = whitelist.includes(clientIp)
+        const isWhitelisted = whitelist.find((ip) => clientIp.includes(ip))
 
         if (isLocalIp || isWhitelisted) {
             logger.info(`Authorized request from IP: ${clientIp}`)
