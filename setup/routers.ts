@@ -2,6 +2,9 @@ import { Express, Router, Request, Response } from 'express'
 import { pageLastUsed, puppeteerService } from '../services/puppeteer'
 import axios from 'axios'
 import { isAuthorized } from '../middlewares/users'
+import { getLogger } from '../utils/logger'
+
+const logger = getLogger('setup/routers')
 
 export function setupRouters(app: Express) {
     const apiRouter = Router()
@@ -27,6 +30,7 @@ export function setupRouters(app: Express) {
             delete headers['x-website-url']
             delete headers['x-puppeteer-page-id']
             delete headers['x-close-puppeteer-page']
+            delete headers.host
 
             let page
             if (websiteUrl) {
@@ -84,6 +88,8 @@ export function setupRouters(app: Express) {
         } catch (error: any) {
             const statusCode =
                 typeof error.status === 'number' && !isNaN(error.status) ? error.status : 500 // Default to 500 if status is not a valid number
+
+            logger.error('Error during processing main route:', error.message)
 
             res.status(statusCode).json({
                 error: 'Failed to process the request',
