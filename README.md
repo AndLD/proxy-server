@@ -16,7 +16,7 @@ See the [architecture diagram](https://github.com/AndLD/esbot#architecture) in t
 
 ## API
 
-All routes are under `/api`. They accept requests only from localhost and from the IP addresses in `IP_WHITELIST`. Others get status 403.
+All routes are under `/api`. They accept requests only from the IP addresses in `IP_WHITELIST`. Others get status 403. To call the service from the same machine, add `127.0.0.1` to the list.
 
 ### `ALL /api`
 

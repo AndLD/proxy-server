@@ -22,7 +22,7 @@ npx tsc --noEmit    # type check
 npm run dev         # run locally, needs cert/ and .env.development
 ```
 
-There are no tests, so the type check is the only automatic check. To try a change by hand, run the app and call `/api/ping`, then `/api` with a harmless target such as `https://example.com`.
+There are no tests, so the type check is the only automatic check. To try a change by hand, add `127.0.0.1` to `IP_WHITELIST`, run the app and call `/api/ping`, then `/api` with a harmless target such as `https://example.com`.
 
 ## Code map
 
@@ -65,6 +65,7 @@ Other projects may use this service too, so treat the API as public and avoid br
 - Direct mode passes on the target's error status, or 500 if there was no response.
 - esbot currently closes pages at `/puppeteer-page/:id`, without `/api`, and gets a 404. The idle cleanup closes those pages.
 - `PORT` in `example.env` is not used. The code reads `HTTP_PORT` and `HTTPS_PORT`.
+- `isAuthorized` is meant to always allow localhost, but IPv4 requests arrive as `::ffff:127.0.0.1` and get a 403 unless `127.0.0.1` is in `IP_WHITELIST`.
 - The IP check uses the address of the connection. If you put the service behind a reverse proxy, every request will have the address of that proxy.
 
 ## Safety
