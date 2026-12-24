@@ -1,0 +1,109 @@
+# proxy-server
+
+A small HTTPS service that sends HTTP requests on behalf of the scraper of an event search project. It runs on a separate machine, so requests come from a different IP address. A request can be sent directly or from inside a real browser page.
+
+The project has three repositories:
+
+| Repository | Role |
+| --- | --- |
+| [esbot](https://github.com/AndLD/esbot) | Main repository. Scrapes and processes events. The only client of this service |
+| [esbot-webhook](https://github.com/AndLD/esbot-webhook) | Public gateway: answers search requests and redirects link clicks |
+| **proxy-server** (this one) | Sends scraper requests from another machine |
+
+See the [architecture diagram](https://github.com/AndLD/esbot#architecture) in the main repository.
+
+## API
+
+All routes are under `/api`. They accept requests only from localhost and from the IP addresses in `IP_WHITELIST`. Others get status 403.
+
+### `ALL /api`
+
+Sends a request to the URL from a header. The method, query parameters, body and other headers are passed on.
+
+| Header | Required | Description |
+| --- | --- | --- |
+| `x-http-request-url` | Yes | Target URL |
+| `x-website-url` | No | Page to open in the browser first. The request is then sent from this page |
+| `x-puppeteer-page-id` | No | Reuse a page that is already open |
+| `x-close-puppeteer-page` | No | `true` closes the page after the request |
+
+There are two modes:
+
+- **Direct**, without `x-website-url`: the request is sent with axios.
+- **Browser**, with `x-website-url`: the page is opened in Chrome and `fetch` runs inside it. The response has an `x-puppeteer-page-id` header. Send it back in the next request to use the same page.
+
+Example:
+
+```bash
+curl --cacert cert/cert.pem -H "x-http-request-url: https://example.com/data.json" "https://203.0.113.10/api?page=1"
+```
+
+### `GET /api/html`
+
+Opens the page from the `x-website-url` header in the browser and returns its HTML. The `user-agent` header of the request is used for the page.
+
+### `DELETE /api/puppeteer-page/:id`
+
+Closes a browser page. Pages that are not used for 5 minutes are closed automatically.
+
+### `GET /api/ping`
+
+Responds with 200 if the service is available.
+
+## Getting started
+
+You need Node.js 20 or newer, Google Chrome (plus `xvfb` on Linux) and OpenSSL. `setup.bat` has helper commands for Windows.
+
+1. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+2. Create a self-signed certificate for the IP address of this machine. The app does not start without it.
+
+   ```bash
+   bash generate_cert.sh 203.0.113.10
+   ```
+
+   On Windows use `generate_cert.bat`.
+
+3. Create `.env.development` with the variables from the table below. The app loads `.env.<NODE_ENV>`, and `NODE_ENV` defaults to `development`.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+## Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `IP_WHITELIST` | Comma-separated IP addresses that may use the service |
+| `HTTP_PORT` | Default `80`. HTTP requests are redirected to HTTPS |
+| `HTTPS_PORT` | Default `443` |
+| `WHITELIST_URLS` | Origins allowed by CORS. If not set, all origins are allowed |
+
+`PORT` in `example.env` is not used by the code.
+
+## Connecting esbot
+
+1. Add the IP address of the esbot server to `IP_WHITELIST`.
+2. Copy `cert/cert.pem` from here to `cert/cert.pem` in esbot. Never copy `key.pem`.
+3. Set `PROXY_URL=https://<ip>` in esbot, without `/api`. The IP must be the one in the certificate.
+
+The certificate is valid for 365 days. After you create a new one, copy it to esbot again.
+
+## npm scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Run from TypeScript with nodemon |
+| `npm run build` | Compile to `ts-built/` and copy `cert/` there |
+| `npm run prod` | Run the compiled app. Set `NODE_ENV` yourself |
+| `npm run pm2` | Run the compiled app with pm2 and `NODE_ENV=production` |
+
+## For contributors
+
+See [AGENTS.md](AGENTS.md) for the code structure, conventions and known pitfalls. It is written for AI coding agents, but it helps people too.
