@@ -4,9 +4,11 @@ Instructions for AI coding agents working in **proxy-server**. For the API, setu
 
 ## Project context
 
-proxy-server is one of three repositories that form a single system:
+proxy-server is a standalone service: it has no dependency on the code, database or config of other repositories, and can be used in any project. Keep it that way, and do not add logic that is specific to esbot or to one website.
 
-- [esbot](https://github.com/AndLD/esbot) ([AGENTS.md](https://github.com/AndLD/esbot/blob/main/AGENTS.md)): main repository. Scraper and event processing pipeline, the only client of this service.
+It is also part of a system of three repositories:
+
+- [esbot](https://github.com/AndLD/esbot) ([AGENTS.md](https://github.com/AndLD/esbot/blob/main/AGENTS.md)): main repository. Scraper and event processing pipeline. The main known client of this service.
 - [esbot-webhook](https://github.com/AndLD/esbot-webhook) ([AGENTS.md](https://github.com/AndLD/esbot-webhook/blob/main/AGENTS.md)): public HTTP gateway. It does not use this service.
 - **proxy-server** (this one): sends requests for esbot from another machine.
 
@@ -38,9 +40,9 @@ There are no tests, so the type check is the only automatic check. To try a chan
 
 `utils/utils.ts` came from esbot. Only `Utils.retry` and what it needs are used here.
 
-## Contract with esbot
+## Contract with clients
 
-esbot calls this service from `services/proxy.ts`, `services/websites/axs.ts` (browser mode) and `services/websites/seatgeek.ts` (direct mode). Update esbot together with any change to:
+Other projects may use this service too, so treat the API as public and avoid breaking changes. esbot calls this service from `services/proxy.ts`, `services/websites/axs.ts` (browser mode) and `services/websites/seatgeek.ts` (direct mode). Update esbot together with any change to:
 
 - the paths under `/api`;
 - the header names `x-http-request-url`, `x-website-url`, `x-puppeteer-page-id`, `x-close-puppeteer-page`;

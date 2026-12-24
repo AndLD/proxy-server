@@ -1,14 +1,16 @@
 # proxy-server
 
-A small HTTPS service that sends HTTP requests on behalf of the scraper of an event search project. It runs on a separate machine, so requests come from a different IP address. A request can be sent directly or from inside a real browser page.
+A small standalone HTTPS service that sends HTTP requests on behalf of another app. It runs on a separate machine, so requests come from a different IP address. A request can be sent directly or from inside a real browser page.
 
-The project has three repositories:
+**You can use it on its own, in any project.** It does not need esbot, a database or any other service. Any client that can send HTTPS requests with custom headers can use it. See [Using it in your project](#using-it-in-your-project).
+
+It was made for esbot, an event search project with three repositories:
 
 | Repository | Role |
 | --- | --- |
-| [esbot](https://github.com/AndLD/esbot) | Main repository. Scrapes and processes events. The only client of this service |
+| [esbot](https://github.com/AndLD/esbot) | Main repository. Scrapes and processes events. Uses this service for some websites |
 | [esbot-webhook](https://github.com/AndLD/esbot-webhook) | Public gateway: answers search requests and redirects link clicks |
-| **proxy-server** (this one) | Sends scraper requests from another machine |
+| **proxy-server** (this one) | Sends requests from another machine. Also works without the other two |
 
 See the [architecture diagram](https://github.com/AndLD/esbot#architecture) in the main repository.
 
@@ -86,6 +88,42 @@ You need Node.js 20 or newer, Google Chrome (plus `xvfb` on Linux) and OpenSSL. 
 | `WHITELIST_URLS` | Origins allowed by CORS. If not set, all origins are allowed |
 
 `PORT` in `example.env` is not used by the code.
+
+## Using it in your project
+
+1. Install and start the service as described above.
+2. Add the IP address of your client to `IP_WHITELIST`.
+3. Make your client trust `cert/cert.pem`. Never share `key.pem`.
+4. Send requests to `https://<ip>/api` with the `x-http-request-url` header. The IP must be the one in the certificate.
+
+Example for Node.js with axios:
+
+```js
+const fs = require('fs')
+const https = require('https')
+const axios = require('axios')
+
+const proxy = axios.create({
+    baseURL: 'https://203.0.113.10',
+    httpsAgent: new https.Agent({ ca: fs.readFileSync('cert.pem') })
+})
+
+async function main() {
+    const { data } = await proxy.get('/api', {
+        params: { page: 1 },
+        headers: { 'x-http-request-url': 'https://example.com/data.json' }
+    })
+    console.log(data)
+}
+
+main()
+```
+
+Good to know:
+
+- This is not a standard forward proxy. You cannot set it as `HTTP_PROXY` or in browser proxy settings.
+- Responses are returned as JSON. A target that returns text or HTML comes back as a JSON string. To get plain HTML, use `GET /api/html`.
+- Request bodies must be JSON, up to 5 MB. In browser mode, only requests without a body work correctly.
 
 ## Connecting esbot
 
